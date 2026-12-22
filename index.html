@@ -688,6 +688,9 @@ tr.sel td:first-child{box-shadow:inset 3px 0 0 #38bdf8}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span id="editBtnLabel">Organizar</span>
       </button>
       <button class="tbtn" id="resetLayoutBtn" style="display:none">Restaurar</button>
+      <button class="tbtn" id="installBtn" style="display:none" title="Instalar como app en el celular">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Instalar</span>
+      </button>
       <button class="tbtn" id="lockBtn" title="Bloquear / cambiar clave">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="hideM">Salir</span>
       </button>
@@ -1858,6 +1861,28 @@ board.addEventListener('dragend', function(){ if (!dragEl) return; dragEl.classL
 board.addEventListener('drop', function(e){ e.preventDefault(); });
 
 /* ---------- bootstrap ---------- */
+let deferredInstall = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  if (installBtn) installBtn.style.display = 'inline-flex';
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null;
+    installBtn.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  if (installBtn) installBtn.style.display = 'none';
+  showToast('App instalada en tu pantalla de inicio');
+});
+
 (function boot() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

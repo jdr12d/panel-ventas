@@ -1864,6 +1864,9 @@ board.addEventListener('drop', function(e){ e.preventDefault(); });
   }
   const fromHash = parseHashAuth();
   CLOUD_CFG = fromHash || readSavedCfg();
+  window.addEventListener('hashchange', () => {
+    if (parseHashAuth()) location.reload();
+  });
   if (!CLOUD_CFG) {
     lockUI(false);
     return;
